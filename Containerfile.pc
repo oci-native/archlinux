@@ -231,6 +231,16 @@ RUN install -d /usr/lib/NetworkManager/conf.d /usr/lib/tmpfiles.d && \
     printf 'L! /etc/resolv.conf - - - - /run/systemd/resolve/stub-resolv.conf\n' \
         > /usr/lib/tmpfiles.d/resolv-conf.conf
 
+# Wi-Fi throughput tuning for the MediaTek MT7902 (mt7921e driver):
+# NetworkManager wifi.powersave=2 disables Wi-Fi power saving, and
+# disable_aspm=1 stops PCIe ASPM from throttling TX throughput
+# (upload measured 51 -> 120 Mbps with ASPM off).
+RUN install -d /usr/lib/NetworkManager/conf.d /usr/lib/modprobe.d && \
+    printf '[connection]\nwifi.powersave = 2\n' \
+        > /usr/lib/NetworkManager/conf.d/wifi-powersave.conf && \
+    printf 'options mt7921e disable_aspm=1\n' \
+        > /usr/lib/modprobe.d/mt7921e.conf
+
 # This laptop runs closed-lid as a docked workstation: closing the lid must
 # never suspend, lock, or power off, on battery, on AC, or docked.
 RUN install -d /usr/lib/systemd/logind.conf.d && \
